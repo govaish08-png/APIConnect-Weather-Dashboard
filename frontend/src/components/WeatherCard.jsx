@@ -6,7 +6,8 @@ import {
   CloudDrizzle,
   CloudLightning,
   CloudFog,
-  MapPin
+  MapPin,
+  Star
 } from 'lucide-react';
 
 function getWeatherInfo(code) {
@@ -23,7 +24,7 @@ function getWeatherInfo(code) {
   return { label: 'Thunderstorm', Icon: CloudLightning };
 }
 
-function WeatherCard({ data }) {
+function WeatherCard({ data, isFavorite, onToggleFavorite }) {
   if (!data) return null;
 
   const { location, weather, units } = data;
@@ -34,6 +35,19 @@ function WeatherCard({ data }) {
       <div className="weather-location">
         <MapPin size={18} />
         <span>{location.name}, {location.country}</span>
+
+        <button
+          type="button"
+          className={`favorite-button ${isFavorite ? 'is-favorite' : ''}`}
+          onClick={onToggleFavorite}
+          aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+          title={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+        >
+          <Star
+            size={21}
+            fill={isFavorite ? 'currentColor' : 'none'}
+          />
+        </button>
       </div>
 
       <div className="weather-main">
@@ -43,10 +57,10 @@ function WeatherCard({ data }) {
             {Math.round(weather.temperature_2m)}
             {units.temperature_2m}
           </h1>
-            <p className="feels-like">
-              Feels like {weather.apparent_temperature}
-              {units.apparent_temperature}
-            </p>
+          <p className="feels-like">
+            Feels like {weather.apparent_temperature}
+            {units.apparent_temperature}
+          </p>
         </div>
 
         <Icon size={110} strokeWidth={1.3} />

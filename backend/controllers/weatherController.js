@@ -97,8 +97,63 @@ const getCityAirQuality = async (req, res, next) => {
     }
 };
 
+const getWeatherByCoordinates = async (req, res, next) => {
+    try {
+        const latitude = Number(req.query.latitude);
+        const longitude = Number(req.query.longitude);
+
+        if (
+            req.query.latitude === undefined ||
+            req.query.longitude === undefined ||
+            !Number.isFinite(latitude) ||
+            !Number.isFinite(longitude) ||
+            latitude < -90 ||
+            latitude > 90 ||
+            longitude < -180 ||
+            longitude > 180
+        ) {
+            return res.status(400).json({
+                success: false,
+                message: 'Please provide valid latitude and longitude'
+            });
+        }
+
+        const [weather, airQuality] = await Promise.all([
+            getCurrentWeather(latitude, longitude),
+            getAirQuality(latitude, longitude)
+        ]);
+
+        res.status(200).json({
+            success: true,
+
+            location: {
+                name: 'Your Location',
+                country: '',
+                latitude,
+                longitude
+            },
+
+            weather: weather.current,
+            units: weather.current_units,
+
+            hourly: weather.hourly,
+            hourlyUnits: weather.hourly_units,
+
+            forecast: weather.daily,
+            forecastUnits: weather.daily_units,
+
+            airQuality: airQuality.current,
+            airQualityUnits: airQuality.current_units
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = { 
     getWeather,
     getGlobalWeather,
-    getCityAirQuality
+    getCityAirQuality,
+    getWeatherByCoordinates
 };

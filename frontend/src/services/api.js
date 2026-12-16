@@ -29,4 +29,12 @@ export const getGlobalWeather = async () => {
   return response.data;
 };
 
+export const getWeatherByCoordinates = async (latitude, longitude) => {
+  const response = await api.get('/weather/coordinates', {
+    params: { latitude, longitude }
+  });
+
+  return response.data;
+};
+
 export default api;

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   CloudSun,
   LayoutDashboard,
@@ -15,11 +15,16 @@ import {
   Sparkles
 } from 'lucide-react';
 
+import WeatherAdvisories from './components/WeatherAdvisories';
 import SearchBar from './components/SearchBar';
 import WeatherCard from './components/WeatherCard';
 import WeatherDetails from './components/WeatherDetails';
 import Forecast from './components/Forecast';
-import { getWeather, getAirQuality } from './services/api';
+import { 
+  getWeather, 
+  getAirQuality,
+  getWeatherByCoordinates
+} from './services/api';
 import GlobalWeatherMap from './components/GlobalWeatherMap';
 import HourlyAnalytics from './components/HourlyAnalytics';
 import AirQuality from './components/AirQuality';
@@ -32,6 +37,37 @@ function App() {
   const [error, setError] = useState('');
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [airQuality, setAirQuality] = useState(null);
+  
+  const [favorites, setFavorites] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('apiconnect-favorites')) || [];
+    } catch {
+      return [];
+    }
+  });
+  
+  useEffect(() => {
+    localStorage.setItem('apiconnect-favorites', JSON.stringify(favorites));
+  }, [favorites]);
+
+  const toggleFavorite = (city) => {
+    setFavorites((previous) => {
+      const exists = previous.some(
+        (item) => item.toLowerCase() === city.toLowerCase()
+      );
+
+      return exists
+        ? previous.filter(
+            (item) => item.toLowerCase() !== city.toLowerCase()
+          )
+        : [...previous, city];
+    });
+  };
+
+  const loadFavorite = (city) => {
+    searchWeather(city);
+    setSidebarOpen(false);
+  };
 
   const searchWeather = async (city) => {
     setLoading(true);
@@ -58,6 +94,66 @@ function App() {
     setLoading(false);
   }
 };
+  
+  const detectMyLocation = () => {
+    if (!navigator.geolocation) {
+      setError('Geolocation is not supported by your browser.');
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    setAirQuality(null);
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        try {
+          const { latitude, longitude } = position.coords;
+
+          const data = await getWeatherByCoordinates(
+            latitude,
+            longitude
+          );
+
+          setWeather(data);
+
+          if (data.airQuality) {
+            setAirQuality({
+              airQuality: data.airQuality,
+              units: data.airQualityUnits,
+              location: data.location
+            });
+          }
+        } catch (err) {
+          setError(
+            err.response?.data?.message ||
+            'Unable to fetch weather for your location.'
+          );
+          setWeather(null);
+        } finally {
+          setLoading(false);
+        }
+      },
+      (geoError) => {
+        const messages = {
+          1: 'Location permission denied. Please allow location access in your browser.',
+          2: 'Your current location is unavailable. Please try again.',
+          3: 'Location request timed out. Please try again.'
+        };
+
+        setError(
+          messages[geoError.code] ||
+          'Unable to detect your location.'
+        );
+        setLoading(false);
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 15000,
+        maximumAge: 60000
+      }
+    );
+  };
 
   const navigation = [
     { label: 'Overview', icon: LayoutDashboard, href: '#overview' },
@@ -100,6 +196,42 @@ function App() {
             </a>
           ))}
         </nav>
+        
+        <div className="sidebar-favorites" id="favorites">
+          <div className="sidebar-label">SAVED CITIES</div>
+          
+          {favorites.length === 0 ? (
+            <p className="favorites-empty">
+              No favorite cities yet.
+            </p>
+            
+          ) : (
+          <div className="favorites-list">
+            {favorites.map((city) => (
+              <div className="favorite-city" key={city}>
+                <button
+                  type="button"
+                  className="favorite-city-load"
+                  onClick={() => loadFavorite(city)}
+                >
+                  <MapPin size={16} />
+                  <span>{city}</span>
+                  </button>
+                  
+                  <button
+                    type="button"
+                    className="favorite-city-remove"
+                    onClick={() => toggleFavorite(city)}
+                    aria-label={`Remove ${city} from favorites`}
+                    title="Remove favorite"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              ))}
+              </div>
+            )}
+          </div>
 
         <div className="sidebar-bottom">
           <div className="sidebar-label">PREFERENCES</div>
@@ -199,7 +331,19 @@ function App() {
               <MapPin size={21} />
             </div>
 
-            <SearchBar onSearch={searchWeather} loading={loading} />
+            <div className="search-actions">
+              <SearchBar onSearch={searchWeather} loading={loading} />
+              
+              <button
+                type="button"
+                className="location-button"
+                onClick={detectMyLocation}
+                disabled={loading}
+              >
+                <MapPin size={18} />
+                  {loading ? 'Detecting location...' : 'Use My Location'}
+              </button>
+            </div>
           </section>
 
           {/* Status messages */}
@@ -232,13 +376,24 @@ function App() {
               </div>
 
               <div className="weather-overview-grid">
-                <WeatherCard data={weather} />
+                <WeatherCard
+                  data={weather}
+                  isFavorite={favorites.some(
+                    (city) => city.toLowerCase() === weather.location.name.toLowerCase()
+                  )}
+                  onToggleFavorite={() => toggleFavorite(weather.location.name)}
+                />
                 <WeatherDetails data={weather} />
               </div>
 
               {airQuality && (
                 <AirQuality data={airQuality} />
               )}
+
+              <WeatherAdvisories
+                data={weather}
+                airQuality={airQuality}
+              />
 
               <div id="analytics" className="forecast-container">
                 <HourlyAnalytics data={weather} />
