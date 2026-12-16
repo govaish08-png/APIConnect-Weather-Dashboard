@@ -16,4 +16,17 @@ export const getWeather = async (city) => {
   return response.data;
 };
 
+export const getAirQuality = async (city) => {
+  const response = await api.get('/weather/air-quality', {
+    params: { city }
+  });
+
+  return response.data;
+};
+
+export const getGlobalWeather = async () => {
+  const response = await api.get('/weather/global');
+  return response.data;
+};
+
 export default api;
