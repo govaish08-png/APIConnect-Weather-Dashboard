@@ -8,6 +8,7 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 const weatherRoutes = require('./routes/weatherRoutes');
+const aiRoutes = require('./routes/aiRoutes');
 
 // Middleware
 app.use(cors());
@@ -27,6 +28,7 @@ const apiLimiter = rateLimit({
 
 app.use('/api', apiLimiter);
 app.use('/api/weather', weatherRoutes);
+app.use('/api/ai', aiRoutes);
 
 // Health check
 app.get('/', (req, res) => {

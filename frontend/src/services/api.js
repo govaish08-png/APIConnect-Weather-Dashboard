@@ -37,4 +37,13 @@ export const getWeatherByCoordinates = async (latitude, longitude) => {
   return response.data;
 };
 
+export const postAIChat = async (question, weatherContext) => {
+  const response = await api.post('/ai/chat', {
+    question,
+    weatherContext
+  });
+
+  return response.data;
+};
+
 export default api;

@@ -28,6 +28,7 @@ import {
 import GlobalWeatherMap from './components/GlobalWeatherMap';
 import HourlyAnalytics from './components/HourlyAnalytics';
 import AirQuality from './components/AirQuality';
+import AIWeatherAssistant from './components/AIWeatherAssistant';
 
 import './App.css';
 
@@ -389,6 +390,12 @@ function App() {
               {airQuality && (
                 <AirQuality data={airQuality} />
               )}
+
+              {/* AI Weather Assistant */}
+              <AIWeatherAssistant
+                weather={weather}
+                airQuality={airQuality}
+              />
 
               <WeatherAdvisories
                 data={weather}
