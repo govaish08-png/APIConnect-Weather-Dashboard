@@ -2,8 +2,9 @@ const { generateWeatherResponse } = require('../services/aiService');
 
 const chatWithWeatherAssistant = async (req, res, next) => {
     try {
-        const { question, weatherContext } = req.body;
+        const { question, weatherContext } = req.body || {};
 
+        // Validate question
         if (
             typeof question !== 'string' ||
             !question.trim()
@@ -21,6 +22,7 @@ const chatWithWeatherAssistant = async (req, res, next) => {
             });
         }
 
+        // Validate weather context
         if (
             !weatherContext ||
             typeof weatherContext !== 'object' ||
@@ -32,12 +34,26 @@ const chatWithWeatherAssistant = async (req, res, next) => {
             });
         }
 
+        // Limit weather context size
+        const contextSize = Buffer.byteLength(
+            JSON.stringify(weatherContext),
+            'utf8'
+        );
+
+        if (contextSize > 25 * 1024) {
+            return res.status(413).json({
+                success: false,
+                message: 'Weather context is too large.'
+            });
+        }
+
+        // Generate AI response
         const answer = await generateWeatherResponse(
             question.trim(),
             weatherContext
         );
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             answer
         });

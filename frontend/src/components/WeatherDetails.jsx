@@ -6,6 +6,11 @@ import {
   Sunset
 } from 'lucide-react';
 
+import {
+  formatTemperature,
+  formatWindSpeed
+} from '../utils/weatherUnits';
+
 function formatTime(dateTime) {
   if (!dateTime) return 'N/A';
 
@@ -20,31 +25,36 @@ function formatTime(dateTime) {
   });
 }
 
-function WeatherDetails({ data }) {
+function WeatherDetails({ data, settings = {} }) {
   if (!data?.weather) return null;
 
-  const { weather, units, forecast } = data;
+  const { weather, forecast } = data;
+
+  const temperatureUnit = settings.temperatureUnit || 'C';
+  const windUnit = settings.windUnit || 'km/h';
 
   const details = [
     {
       label: 'Humidity',
       value: weather.relative_humidity_2m != null
-        ? `${weather.relative_humidity_2m}${units?.relative_humidity_2m || '%'}`
+        ? `${weather.relative_humidity_2m}%`
         : 'N/A',
       Icon: Droplets
     },
     {
       label: 'Wind Speed',
-      value: weather.wind_speed_10m != null
-        ? `${weather.wind_speed_10m} ${units?.wind_speed_10m || 'km/h'}`
-        : 'N/A',
+      value: formatWindSpeed(
+        weather.wind_speed_10m,
+        windUnit
+      ),
       Icon: Wind
     },
     {
       label: 'Feels Like',
-      value: weather.apparent_temperature != null
-        ? `${weather.apparent_temperature}${units?.apparent_temperature || '°C'}`
-        : 'N/A',
+      value: formatTemperature(
+        weather.apparent_temperature,
+        temperatureUnit
+      ),
       Icon: Thermometer
     },
     {
@@ -67,7 +77,9 @@ function WeatherDetails({ data }) {
         {details.map(({ label, value, Icon }) => (
           <div className="detail-item" key={label}>
             <Icon size={25} />
+
             <span>{label}</span>
+
             <strong>{value}</strong>
           </div>
         ))}

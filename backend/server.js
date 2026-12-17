@@ -12,9 +12,9 @@ const aiRoutes = require('./routes/aiRoutes');
 
 // Middleware
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '50kb' }));
 
-// Rate limiting
+// General API rate limiter
 const apiLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 100,
@@ -26,11 +26,24 @@ const apiLimiter = rateLimit({
     }
 });
 
+// Stricter AI rate limiter
+const aiLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: 'AI request limit reached. Please try again in 15 minutes.'
+    }
+});
+
+// API routes
 app.use('/api', apiLimiter);
 app.use('/api/weather', weatherRoutes);
-app.use('/api/ai', aiRoutes);
+app.use('/api/ai', aiLimiter, aiRoutes);
 
-// Health check
+// Root health check
 app.get('/', (req, res) => {
     res.json({
         success: true,
@@ -56,7 +69,7 @@ app.use((req, res) => {
 
 // Centralized error handler
 app.use((err, req, res, next) => {
-    console.error(err);
+    console.error('API Error:', err.message);
 
     res.status(err.status || 500).json({
         success: false,

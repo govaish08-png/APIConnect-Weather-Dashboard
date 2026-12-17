@@ -290,3 +290,25 @@
     font-size: 11px;
   }
 }
+.ai-new-chat {
+  padding: 9px 14px;
+  border: 1px solid rgba(167, 139, 250, 0.35);
+  border-radius: 10px;
+  background: rgba(139, 92, 246, 0.12);
+  color: #c4b5fd;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.ai-new-chat:hover {
+  background: rgba(139, 92, 246, 0.28);
+}
+
+@media (max-width: 600px) {
+  .ai-new-chat {
+    padding: 7px 9px;
+    font-size: 10px;
+  }
+}
