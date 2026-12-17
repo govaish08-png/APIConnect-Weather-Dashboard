@@ -1,0 +1,101 @@
+.hourly-analytics {
+  width: 100%;
+  margin: 30px auto;
+}
+
+.hourly-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.analytics-eyebrow {
+  color: #8caaff;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.hourly-heading h2 {
+  margin-top: 8px;
+  font-size: 23px;
+  color: #f1f5ff;
+}
+
+.hourly-heading p {
+  margin-top: 7px;
+  color: #93a3bd;
+  font-size: 13px;
+}
+
+.hourly-live {
+  padding: 9px 12px;
+  border: 1px solid #6b9cff40;
+  border-radius: 9px;
+  background: #6b9cff14;
+  color: #9bbaff;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.hourly-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.hourly-chart-card {
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid #ffffff17;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #172844cc, #11182bbd);
+}
+
+.hourly-chart-card:last-child {
+  grid-column: 1 / -1;
+}
+
+.chart-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.chart-title > svg {
+  color: #8caaff;
+}
+
+.chart-title h3 {
+  color: #edf3ff;
+  font-size: 15px;
+}
+
+.chart-title span {
+  display: block;
+  margin-top: 5px;
+  color: #899bb8;
+  font-size: 11px;
+}
+
+@media (max-width: 700px) {
+  .hourly-chart-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hourly-chart-card:last-child {
+    grid-column: auto;
+  }
+
+  .hourly-chart-card {
+    padding: 15px;
+  }
+
+  .hourly-heading h2 {
+    font-size: 20px;
+  }
+}
